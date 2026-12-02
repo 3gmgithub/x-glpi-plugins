@@ -18,9 +18,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-include('../../../inc/includes.php');
-
 Session::checkRight('config', UPDATE);
+
+$formUrl = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '/plugins/xtactical/front/config.form.php';
 
 if (isset($_POST['update'])) {
     Config::setConfigurationValues('plugin:xtactical', [
@@ -29,17 +29,17 @@ if (isset($_POST['update'])) {
     ]);
 
     Session::addMessageAfterRedirect(__('Configuration updated successfully.'), false, INFO);
-    Html::back();
+    Html::redirect($formUrl);
 }
 
 $config   = Config::getConfigurationValues('plugin:xtactical');
-$template = $config['url_template'] ?? 'https://rmm.yourdomain.com/?agent={remoteid}';
+$template = $config['url_template'] ?? 'https://rmm.yourdomain.com/takecontrol/{remoteid}';
 $label    = $config['button_label'] ?? 'Open in Tactical RMM';
 
-Html::header('x-tactical', $_SERVER['PHP_SELF'], 'config', 'plugins');
+Html::header('x-tactical', $formUrl, 'config', 'plugins');
 
 echo '<div class="container mt-4" style="max-width: 720px;">';
-echo '<form method="post" action="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '">';
+echo '<form method="post" action="' . htmlspecialchars($formUrl, ENT_QUOTES, 'UTF-8') . '">';
 echo '<div class="card">';
 echo '<div class="card-header"><h3 class="card-title">x-tactical Configuration</h3></div>';
 echo '<div class="card-body">';

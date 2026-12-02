@@ -21,7 +21,7 @@
 function plugin_xtactical_install(): bool
 {
     Config::setConfigurationValues('plugin:xtactical', [
-        'url_template' => 'https://rmm.yourdomain.com/?agent={remoteid}',
+        'url_template' => 'https://rmm.yourdomain.com/takecontrol/{remoteid}',
         'button_label' => 'Open in Tactical RMM',
     ]);
 
@@ -65,7 +65,7 @@ function plugin_xtactical_post_item_form(array $params): void
     }
 
     $config   = Config::getConfigurationValues('plugin:xtactical');
-    $template = $config['url_template'] ?? 'https://rmm.yourdomain.com/?agent={remoteid}';
+    $template = $config['url_template'] ?? 'https://rmm.yourdomain.com/takecontrol/{remoteid}';
     $label    = $config['button_label'] ?? 'Open in Tactical RMM';
 
     $url = str_replace('{remoteid}', rawurlencode($remoteId), $template);
