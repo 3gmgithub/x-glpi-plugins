@@ -17,7 +17,7 @@ Developed by **3GM**. Adds a customizable button on the **Computer** form that l
 ## Configuration
 
 1. Go to **Setup > Plugins** and click the wrench (Configure) icon next to **x-tactical**.
-2. Set **URL Template** using `{remoteid}` as the placeholder (e.g., `https://rmm.yourdomain.com/?agent={remoteid}`).
+2. Set **URL Template** using `{remoteid}` as the placeholder (default: `https://rmm.yourdomain.com/takecontrol/{remoteid}`).
 3. Set **Button Label** to your preferred text and click **Save**.
 
 ## License
