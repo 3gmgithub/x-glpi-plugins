@@ -20,7 +20,7 @@
 
 use Glpi\Plugin\Hooks;
 
-define('PLUGIN_XTACTICAL_VERSION', '1.0.0');
+define('PLUGIN_XTACTICAL_VERSION', '1.1');
 
 function plugin_init_xtactical(): void
 {
