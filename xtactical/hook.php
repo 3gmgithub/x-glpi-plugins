@@ -20,10 +20,27 @@
 
 function plugin_xtactical_install(): bool
 {
-    Config::setConfigurationValues('plugin:xtactical', [
-        'url_template' => 'https://rmm.yourdomain.com/takecontrol/{remoteid}',
-        'button_label' => 'Open in Tactical RMM',
-    ]);
+    $existing = Config::getConfigurationValues('plugin:xtactical');
+
+    $defaults = [
+        'url_template'    => 'https://rmm.yourdomain.com/takecontrol/{remoteid}',
+        'button_label'    => 'Open Tactical Take Control',
+        'open_mode'       => 'tab',
+        'bg_url_template' => 'https://rmm.yourdomain.com/remotebackground/{remoteid}',
+        'bg_button_label' => 'Open Tactical Remote Background',
+        'bg_open_mode'    => 'tab',
+    ];
+
+    $toSave = [];
+    foreach ($defaults as $key => $value) {
+        if (!isset($existing[$key]) || $existing[$key] === '') {
+            $toSave[$key] = $value;
+        }
+    }
+
+    if (!empty($toSave)) {
+        Config::setConfigurationValues('plugin:xtactical', $toSave);
+    }
 
     return true;
 }
@@ -33,9 +50,44 @@ function plugin_xtactical_uninstall(): bool
     Config::deleteConfigurationValues('plugin:xtactical', [
         'url_template',
         'button_label',
+        'open_mode',
+        'bg_url_template',
+        'bg_button_label',
+        'bg_open_mode',
     ]);
 
     return true;
+}
+
+function plugin_xtactical_render_button(
+    string $urlTemplate,
+    string $label,
+    string $openMode,
+    string $remoteId,
+    string $btnClass,
+    string $iconClass
+): string {
+    $urlTemplate = trim($urlTemplate);
+    if ($urlTemplate === '') {
+        return '';
+    }
+
+    $url = str_replace('{remoteid}', rawurlencode($remoteId), $urlTemplate);
+    $escapedUrl   = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+    $escapedLabel = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
+
+    $onclick = '';
+    if ($openMode === 'popup') {
+        $onclick = ' onclick="window.open(this.href, \'_blank\', \'width=1280,height=800,resizable=yes,scrollbars=yes,noopener,noreferrer\'); return false;"';
+    }
+
+    return '<a href="' . $escapedUrl . '" '
+        . 'target="_blank" rel="noopener noreferrer"'
+        . $onclick . ' '
+        . 'class="btn ' . $btnClass . '">'
+        . '<i class="' . $iconClass . ' me-1"></i>'
+        . $escapedLabel
+        . '</a>';
 }
 
 function plugin_xtactical_post_item_form(array $params): void
@@ -64,18 +116,32 @@ function plugin_xtactical_post_item_form(array $params): void
         return;
     }
 
-    $config   = Config::getConfigurationValues('plugin:xtactical');
-    $template = $config['url_template'] ?? 'https://rmm.yourdomain.com/takecontrol/{remoteid}';
-    $label    = $config['button_label'] ?? 'Open in Tactical RMM';
+    $config = Config::getConfigurationValues('plugin:xtactical');
 
-    $url = str_replace('{remoteid}', rawurlencode($remoteId), $template);
+    $takeControlBtn = plugin_xtactical_render_button(
+        (string) ($config['url_template'] ?? 'https://rmm.yourdomain.com/takecontrol/{remoteid}'),
+        (string) ($config['button_label'] ?? 'Open Tactical Take Control'),
+        (string) ($config['open_mode'] ?? 'tab'),
+        $remoteId,
+        'btn-primary',
+        'ti ti-device-desktop'
+    );
 
-    echo '<div class="mt-3 mb-2">';
-    echo '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" '
-       . 'target="_blank" rel="noopener noreferrer" '
-       . 'class="btn btn-primary">'
-       . '<i class="ti ti-device-desktop me-1"></i>'
-       . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
-       . '</a>';
+    $remoteBgBtn = plugin_xtactical_render_button(
+        (string) ($config['bg_url_template'] ?? 'https://rmm.yourdomain.com/remotebackground/{remoteid}'),
+        (string) ($config['bg_button_label'] ?? 'Open Tactical Remote Background'),
+        (string) ($config['bg_open_mode'] ?? 'tab'),
+        $remoteId,
+        'btn-outline-primary',
+        'ti ti-terminal-2'
+    );
+
+    if ($takeControlBtn === '' && $remoteBgBtn === '') {
+        return;
+    }
+
+    echo '<div class="mt-3 mb-2 d-flex flex-wrap gap-2">';
+    echo $takeControlBtn;
+    echo $remoteBgBtn;
     echo '</div>';
 }

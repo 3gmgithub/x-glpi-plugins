@@ -6,7 +6,7 @@ A collection of open-source plugins for **GLPI 12**, developed and maintained by
 
 | Plugin | Directory | Version | GLPI Compatibility | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| **x-tactical** | [`xtactical/`](xtactical/) | 1.1 | 12.x | Adds a customizable button on the Computer form that links directly to Tactical RMM using the machine's `tacticalrmm` Remote Management ID. |
+| **x-tactical** | [`xtactical/`](xtactical/) | 1.2 | 12.x | Adds customizable **Take Control** and **Remote Background** buttons on the Computer form with independent new tab or pop-up window options, linking directly to Tactical RMM using the machine's `tacticalrmm` Remote Management ID. |
 
 ## General Installation
 

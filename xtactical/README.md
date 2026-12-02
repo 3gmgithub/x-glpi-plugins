@@ -1,6 +1,6 @@
 # x-tactical (GLPI 12 Plugin)
 
-Developed by **3GM**. Adds a customizable button on the **Computer** form that links directly to Tactical RMM using the machine's `tacticalrmm` Remote ID from the **Remote Management** tab.
+Developed by **3GM**. Adds customizable **Take Control** and **Remote Background** buttons on the **Computer** form that link directly to Tactical RMM using the machine's `tacticalrmm` Remote ID from the **Remote Management** tab.
 
 ## Requirements
 
@@ -17,8 +17,13 @@ Developed by **3GM**. Adds a customizable button on the **Computer** form that l
 ## Configuration
 
 1. Go to **Setup > Plugins** and click the wrench (Configure) icon next to **x-tactical**.
-2. Set **URL Template** using `{remoteid}` as the placeholder (default: `https://rmm.yourdomain.com/takecontrol/{remoteid}`).
-3. Set **Button Label** to your preferred text and click **Save**.
+2. Configure the **Take Control** and **Remote Background** buttons independently:
+   * **URL Template:** Use `{remoteid}` as the placeholder (leave blank to hide a button).
+     * Take Control default: `https://rmm.yourdomain.com/takecontrol/{remoteid}`
+     * Remote Background default: `https://rmm.yourdomain.com/remotebackground/{remoteid}`
+   * **Button Label:** Customize the text shown on each button.
+   * **Open Behavior:** Choose **New Tab** or **Pop-up Window** independently for each button.
+3. Click **Save**.
 
 ## License
 
