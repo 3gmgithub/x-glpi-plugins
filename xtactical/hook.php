@@ -26,7 +26,7 @@ function plugin_xtactical_install(): bool
         'url_template'    => 'https://rmm.yourdomain.com/takecontrol/{remoteid}',
         'button_label'    => 'Open Tactical Take Control',
         'open_mode'       => 'tab',
-        'bg_url_template' => 'https://rmm.yourdomain.com/remotebackground/{remoteid}',
+        'bg_url_template' => 'https://rmm.yourdomain.com/remotebackground/{remoteid}?agentPlatform={platform}',
         'bg_button_label' => 'Open Tactical Remote Background',
         'bg_open_mode'    => 'tab',
     ];
@@ -59,11 +59,48 @@ function plugin_xtactical_uninstall(): bool
     return true;
 }
 
+function plugin_xtactical_get_os_info(Computer $computer): array
+{
+    $ios = new Item_OperatingSystem();
+    $found = $ios->find([
+        'itemtype'   => Computer::class,
+        'items_id'   => $computer->getID(),
+        'is_deleted' => 0,
+    ]);
+
+    if (empty($found)) {
+        return ['os' => '', 'platform' => ''];
+    }
+
+    $first  = reset($found);
+    $osId   = (int) ($first['operatingsystems_id'] ?? 0);
+    $osName = $osId > 0 ? trim((string) Dropdown::getDropdownName('glpi_operatingsystems', $osId)) : '';
+
+    if ($osName === '' || $osName === '&nbsp;') {
+        return ['os' => '', 'platform' => ''];
+    }
+
+    $lower = strtolower($osName);
+
+    if (str_contains($lower, 'windows')) {
+        $platform = 'windows';
+    } elseif (str_contains($lower, 'mac') || str_contains($lower, 'darwin') || str_contains($lower, 'os x')) {
+        $platform = 'darwin';
+    } else {
+        $platform = 'linux';
+    }
+
+    return [
+        'os'       => $osName,
+        'platform' => $platform,
+    ];
+}
+
 function plugin_xtactical_render_button(
     string $urlTemplate,
     string $label,
     string $openMode,
-    string $remoteId,
+    array $variables,
     string $btnClass,
     string $iconClass
 ): string {
@@ -72,7 +109,12 @@ function plugin_xtactical_render_button(
         return '';
     }
 
-    $url = str_replace('{remoteid}', rawurlencode($remoteId), $urlTemplate);
+    $encoded = [];
+    foreach ($variables as $placeholder => $value) {
+        $encoded[$placeholder] = rawurlencode((string) $value);
+    }
+
+    $url          = str_replace(array_keys($encoded), array_values($encoded), $urlTemplate);
     $escapedUrl   = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
     $escapedLabel = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
 
@@ -116,22 +158,32 @@ function plugin_xtactical_post_item_form(array $params): void
         return;
     }
 
+    $osInfo = plugin_xtactical_get_os_info($item);
+
+    $variables = [
+        '{remoteid}' => $remoteId,
+        '{platform}' => $osInfo['platform'],
+        '{os}'       => $osInfo['os'],
+        '{name}'     => trim((string) ($item->fields['name'] ?? '')),
+        '{serial}'   => trim((string) ($item->fields['serial'] ?? '')),
+    ];
+
     $config = Config::getConfigurationValues('plugin:xtactical');
 
     $takeControlBtn = plugin_xtactical_render_button(
         (string) ($config['url_template'] ?? 'https://rmm.yourdomain.com/takecontrol/{remoteid}'),
         (string) ($config['button_label'] ?? 'Open Tactical Take Control'),
         (string) ($config['open_mode'] ?? 'tab'),
-        $remoteId,
+        $variables,
         'btn-primary',
         'ti ti-device-desktop'
     );
 
     $remoteBgBtn = plugin_xtactical_render_button(
-        (string) ($config['bg_url_template'] ?? 'https://rmm.yourdomain.com/remotebackground/{remoteid}'),
+        (string) ($config['bg_url_template'] ?? 'https://rmm.yourdomain.com/remotebackground/{remoteid}?agentPlatform={platform}'),
         (string) ($config['bg_button_label'] ?? 'Open Tactical Remote Background'),
         (string) ($config['bg_open_mode'] ?? 'tab'),
-        $remoteId,
+        $variables,
         'btn-outline-primary',
         'ti ti-terminal-2'
     );

@@ -45,9 +45,12 @@ $template   = $config['url_template'] ?? 'https://rmm.yourdomain.com/takecontrol
 $label      = $config['button_label'] ?? 'Open Tactical Take Control';
 $openMode   = $config['open_mode'] ?? 'tab';
 
-$bgTemplate = $config['bg_url_template'] ?? 'https://rmm.yourdomain.com/remotebackground/{remoteid}';
+$bgTemplate = $config['bg_url_template'] ?? 'https://rmm.yourdomain.com/remotebackground/{remoteid}?agentPlatform={platform}';
 $bgLabel    = $config['bg_button_label'] ?? 'Open Tactical Remote Background';
 $bgOpenMode = $config['bg_open_mode'] ?? 'tab';
+
+$varsHelp = 'Available variables: <code>{remoteid}</code>, <code>{platform}</code> (windows/linux/darwin), '
+          . '<code>{os}</code>, <code>{name}</code>, <code>{serial}</code>. Leave blank to hide this button.';
 
 Html::header('x-tactical', $formUrl, 'config', 'plugins');
 
@@ -64,7 +67,7 @@ echo '<div class="mb-3">';
 echo '<label class="form-label" for="url_template">URL Template</label>';
 echo '<input type="text" class="form-control" id="url_template" name="url_template" value="'
    . htmlspecialchars($template, ENT_QUOTES, 'UTF-8') . '">';
-echo '<div class="form-text">Use <code>{remoteid}</code> where the Tactical RMM Remote ID should be inserted. Leave blank to hide this button.</div>';
+echo '<div class="form-text">' . $varsHelp . '</div>';
 echo '</div>';
 
 echo '<div class="mb-3">';
@@ -90,7 +93,7 @@ echo '<div class="mb-3">';
 echo '<label class="form-label" for="bg_url_template">URL Template</label>';
 echo '<input type="text" class="form-control" id="bg_url_template" name="bg_url_template" value="'
    . htmlspecialchars($bgTemplate, ENT_QUOTES, 'UTF-8') . '">';
-echo '<div class="form-text">Use <code>{remoteid}</code> where the Tactical RMM Remote ID should be inserted. Leave blank to hide this button.</div>';
+echo '<div class="form-text">' . $varsHelp . '</div>';
 echo '</div>';
 
 echo '<div class="mb-3">';
