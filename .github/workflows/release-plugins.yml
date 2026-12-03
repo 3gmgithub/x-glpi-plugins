@@ -1,0 +1,40 @@
+name: Package GLPI Plugins for Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package-plugins:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Zip each plugin folder
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mkdir -p dist
+          for dir in */; do
+            plugin="${dir%/}"
+            if [ -f "$plugin/setup.php" ]; then
+              echo "Packaging $plugin..."
+              zip -r "dist/${plugin}-${TAG}.zip" "$plugin" -x "*/.DS_Store" "*/.git*"
+            fi
+          done
+          ls -la dist/
+
+      - name: Upload zip archives to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if ls dist/*.zip 1> /dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip --clobber
+          else
+            echo "No plugin folders found to upload."
+          fi
