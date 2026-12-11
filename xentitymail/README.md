@@ -15,7 +15,7 @@ Developed by **3GM**. Adds a **Ticket Routing Emails** multiline field to GLPI E
 
 ## Usage
 
-1. Go to **Administration > Entities** and open an Entity.
+1. Go to **Administration > Entities**, open an Entity, and select the **Advanced Information** tab to locate the **Ticket Routing Emails** field.
 2. Under **Ticket Routing Emails**, enter one sender email address or domain per line and click **Save**:
    * **Exact email:** `alice@gmail.com`
    * **Domain (any format):** `acme.com`, `@acme.net`, or `*@acme.org`
