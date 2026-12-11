@@ -1,7 +1,7 @@
 <?php
 
 /**
- * x-entitymail - GLPI 12 plugin for assigning mail-collected tickets to Entities by email list
+ * x-entitymail - GLPI 12 plugin for assigning mail-collected tickets to Entities by email or domain list
  * Copyright (C) 2026 3GM
  *
  * This program is free software: you can redistribute it and/or modify
@@ -51,7 +51,7 @@ function plugin_xentitymail_uninstall(): bool
 }
 
 /**
- * Normalize a multiline list of emails (one per line, lowercase, trimmed, deduplicated).
+ * Normalize a multiline list of emails/domains (one per line, lowercase, trimmed, deduplicated).
  */
 function plugin_xentitymail_normalize_emails(string $raw): string
 {
@@ -59,9 +59,9 @@ function plugin_xentitymail_normalize_emails(string $raw): string
     $clean = [];
 
     foreach ($lines as $line) {
-        $email = strtolower(trim($line));
-        if ($email !== '' && !in_array($email, $clean, true)) {
-            $clean[] = $email;
+        $entry = strtolower(trim($line));
+        if ($entry !== '' && !in_array($entry, $clean, true)) {
+            $clean[] = $entry;
         }
     }
 
@@ -69,7 +69,7 @@ function plugin_xentitymail_normalize_emails(string $raw): string
 }
 
 /**
- * Retrieve the stored email list for an Entity.
+ * Retrieve the stored email/domain list for an Entity.
  */
 function plugin_xentitymail_get_emails(int $entityId): string
 {
@@ -90,7 +90,7 @@ function plugin_xentitymail_get_emails(int $entityId): string
 }
 
 /**
- * Render the Entity Emails textarea on the Entity form.
+ * Render the Ticket Routing Emails / Domains textarea on the Entity form.
  */
 function plugin_xentitymail_post_item_form(array $params): void
 {
@@ -106,10 +106,10 @@ function plugin_xentitymail_post_item_form(array $params): void
     echo '<label class="col-form-label col-xxl-2 text-xxl-end" for="plugin_xentitymail_emails">Ticket Routing Emails</label>';
     echo '<div class="col-xxl-10 field-container">';
     echo '<textarea class="form-control" id="plugin_xentitymail_emails" name="plugin_xentitymail_emails" rows="5" '
-       . 'placeholder="alice@gmail.com&#10;bob@yahoo.com">'
+       . 'placeholder="alice@gmail.com&#10;acme.com&#10;@acme.net">'
        . htmlspecialchars($emails, ENT_QUOTES, 'UTF-8')
        . '</textarea>';
-    echo '<div class="form-text">Enter one sender email address per line. Incoming mail-collector tickets from these addresses will automatically be assigned to this Entity.</div>';
+    echo '<div class="form-text">Enter one sender email address or domain per line (e.g., <code>alice@gmail.com</code>, <code>acme.com</code>, <code>@acme.net</code>, or <code>*@acme.org</code>). Exact email matches take priority over domain matches.</div>';
     echo '</div>';
     echo '</div>';
 }
@@ -228,13 +228,26 @@ function plugin_xentitymail_extract_sender_emails(array $input): array
 }
 
 /**
- * Find the first Entity ID whose email list contains any of the candidate sender emails.
+ * Find the matching Entity ID for the candidate sender emails.
+ * Exact email matches take precedence over domain matches (acme.com, @acme.com, *@acme.com).
  */
 function plugin_xentitymail_find_entity_by_emails(array $senderEmails): ?int
 {
     if (empty($senderEmails)) {
         return null;
     }
+
+    $senderDomains = [];
+    foreach ($senderEmails as $email) {
+        $atPos = strrpos($email, '@');
+        if ($atPos !== false) {
+            $domain = strtolower(trim(substr($email, $atPos + 1)));
+            if ($domain !== '') {
+                $senderDomains[] = $domain;
+            }
+        }
+    }
+    $senderDomains = array_values(array_unique($senderDomains));
 
     global $DB;
 
@@ -247,21 +260,41 @@ function plugin_xentitymail_find_entity_by_emails(array $senderEmails): ?int
         ],
     ]);
 
+    $domainMatchEntityId = null;
+
     foreach ($iterator as $row) {
         $lines = preg_split('/\r\n|\r|\n/', (string) $row['emails']) ?: [];
         foreach ($lines as $line) {
             $listed = strtolower(trim($line));
-            if ($listed !== '' && in_array($listed, $senderEmails, true)) {
+            if ($listed === '') {
+                continue;
+            }
+
+            // Domain rule: bare domain ("acme.com"), "@acme.com", or "*@acme.com"
+            if (!str_contains($listed, '@') || str_starts_with($listed, '@') || str_starts_with($listed, '*@')) {
+                $listedDomain = ltrim($listed, '*@');
+                if (
+                    $listedDomain !== ''
+                    && $domainMatchEntityId === null
+                    && in_array($listedDomain, $senderDomains, true)
+                ) {
+                    $domainMatchEntityId = (int) $row['entities_id'];
+                }
+                continue;
+            }
+
+            // Exact email match takes immediate precedence
+            if (in_array($listed, $senderEmails, true)) {
                 return (int) $row['entities_id'];
             }
         }
     }
 
-    return null;
+    return $domainMatchEntityId;
 }
 
 /**
- * Reassign entity on mail-collected tickets when sender matches an Entity's email list.
+ * Reassign entity on mail-collected tickets when sender matches an Entity's email or domain list.
  */
 function plugin_xentitymail_pre_ticket_add(CommonDBTM $item): void
 {

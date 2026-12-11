@@ -1,7 +1,7 @@
 <?php
 
 /**
- * x-entitymail - GLPI 12 plugin for assigning mail-collected tickets to Entities by email list
+ * x-entitymail - GLPI 12 plugin for assigning mail-collected tickets to Entities by email or domain list
  * Copyright (C) 2026 3GM
  *
  * This program is free software: you can redistribute it and/or modify
@@ -20,7 +20,7 @@
 
 use Glpi\Plugin\Hooks;
 
-define('PLUGIN_XENTITYMAIL_VERSION', '1.1');
+define('PLUGIN_XENTITYMAIL_VERSION', '1.2');
 
 function plugin_init_xentitymail(): void
 {
@@ -42,7 +42,7 @@ function plugin_init_xentitymail(): void
         Entity::class => 'plugin_xentitymail_entity_purge',
     ];
 
-    // Match sender email during mail-collected ticket creation
+    // Match sender email or domain during mail-collected ticket creation
     $PLUGIN_HOOKS[Hooks::PRE_ITEM_ADD]['xentitymail'] = [
         Ticket::class => 'plugin_xentitymail_pre_ticket_add',
     ];

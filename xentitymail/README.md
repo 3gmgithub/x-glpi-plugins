@@ -1,6 +1,6 @@
 # x-entitymail (GLPI 12 Plugin)
 
-Developed by **3GM**. Adds a **Ticket Routing Emails** multiline field to GLPI Entities so incoming mail-collector tickets from specific email addresses are automatically assigned to the matching Entity.
+Developed by **3GM**. Adds a **Ticket Routing Emails** multiline field to GLPI Entities so incoming mail-collector tickets from specific email addresses or domains are automatically assigned to the matching Entity.
 
 ## Requirements
 
@@ -16,8 +16,10 @@ Developed by **3GM**. Adds a **Ticket Routing Emails** multiline field to GLPI E
 ## Usage
 
 1. Go to **Administration > Entities** and open an Entity.
-2. Under **Ticket Routing Emails**, enter one sender email address per line and click **Save**.
-3. When a ticket is created via a **Mail Receiver**, `x-entitymail` checks the sender's email address against all Entities' routing lists and assigns the ticket to the matching Entity.
+2. Under **Ticket Routing Emails**, enter one sender email address or domain per line and click **Save**:
+   * **Exact email:** `alice@gmail.com`
+   * **Domain (any format):** `acme.com`, `@acme.net`, or `*@acme.org`
+3. When a ticket is created via a **Mail Receiver**, `x-entitymail` checks the sender against all Entities' routing lists and assigns the ticket to the matching Entity. Exact email matches always take priority over domain matches.
 
 ## License
 
