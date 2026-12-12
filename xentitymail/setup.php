@@ -20,7 +20,7 @@
 
 use Glpi\Plugin\Hooks;
 
-define('PLUGIN_XENTITYMAIL_VERSION', '1.2');
+define('PLUGIN_XENTITYMAIL_VERSION', '1.3');
 
 function plugin_init_xentitymail(): void
 {
@@ -28,12 +28,16 @@ function plugin_init_xentitymail(): void
 
     $PLUGIN_HOOKS['csrf_compliant']['xentitymail'] = true;
 
+    if (Session::haveRight('config', UPDATE)) {
+        $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['xentitymail'] = 'front/config.form.php';
+    }
+
     // Render textarea on Entity form
     $PLUGIN_HOOKS[Hooks::POST_ITEM_FORM]['xentitymail'] = 'plugin_xentitymail_post_item_form';
 
-    // Save / clean up Entity email list
+    // Handle Entity creation, updates, and deletion
     $PLUGIN_HOOKS[Hooks::ITEM_ADD]['xentitymail'] = [
-        Entity::class => 'plugin_xentitymail_entity_save',
+        Entity::class => 'plugin_xentitymail_entity_add',
     ];
     $PLUGIN_HOOKS[Hooks::PRE_ITEM_UPDATE]['xentitymail'] = [
         Entity::class => 'plugin_xentitymail_entity_save',

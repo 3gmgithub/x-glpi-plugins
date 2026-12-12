@@ -36,6 +36,13 @@ function plugin_xentitymail_install(): bool
         $DB->doQuery($query);
     }
 
+    $existing = Config::getConfigurationValues('plugin:xentitymail');
+    if (!isset($existing['auto_tag_on_create'])) {
+        Config::setConfigurationValues('plugin:xentitymail', [
+            'auto_tag_on_create' => '1',
+        ]);
+    }
+
     return true;
 }
 
@@ -46,6 +53,10 @@ function plugin_xentitymail_uninstall(): bool
     if ($DB->tableExists(PLUGIN_XENTITYMAIL_TABLE)) {
         $DB->doQuery('DROP TABLE `' . PLUGIN_XENTITYMAIL_TABLE . '`');
     }
+
+    Config::deleteConfigurationValues('plugin:xentitymail', [
+        'auto_tag_on_create',
+    ]);
 
     return true;
 }
@@ -112,6 +123,40 @@ function plugin_xentitymail_post_item_form(array $params): void
     echo '<div class="form-text">Enter one sender email address or domain per line (e.g., <code>alice@gmail.com</code>, <code>acme.com</code>, <code>@acme.net</code>, or <code>*@acme.org</code>). Exact email matches take priority over domain matches.</div>';
     echo '</div>';
     echo '</div>';
+}
+
+/**
+ * Handle Entity creation: save routing emails and optionally populate Entity TAG with its ID.
+ */
+function plugin_xentitymail_entity_add(CommonDBTM $item): void
+{
+    if (!($item instanceof Entity)) {
+        return;
+    }
+
+    plugin_xentitymail_entity_save($item);
+
+    $config  = Config::getConfigurationValues('plugin:xentitymail');
+    $enabled = ($config['auto_tag_on_create'] ?? '0') === '1';
+
+    if (!$enabled) {
+        return;
+    }
+
+    $entityId   = (int) $item->getID();
+    $currentTag = trim((string) ($item->fields['tag'] ?? ''));
+
+    if ($entityId > 0 && $currentTag === '') {
+        global $DB;
+
+        $DB->update(
+            Entity::getTable(),
+            ['tag' => (string) $entityId],
+            ['id'  => $entityId]
+        );
+
+        $item->fields['tag'] = (string) $entityId;
+    }
 }
 
 /**
