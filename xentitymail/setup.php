@@ -59,6 +59,7 @@ function plugin_version_xentitymail(): array
         'version'      => PLUGIN_XENTITYMAIL_VERSION,
         'author'       => '3GM',
         'license'      => 'GPLv3+',
+        'homepage'     => 'https://github.com/3gmgithub/x-glpi-plugins/tree/main/xentitymail',
         'requirements' => [
             'glpi' => [
                 'min' => '12.0.0',
