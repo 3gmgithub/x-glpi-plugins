@@ -20,7 +20,7 @@
 
 use Glpi\Plugin\Hooks;
 
-define('PLUGIN_XENTITYMAIL_VERSION', '1.3');
+define('PLUGIN_XENTITYMAIL_VERSION', '1.4');
 
 function plugin_init_xentitymail(): void
 {

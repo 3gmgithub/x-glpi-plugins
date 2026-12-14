@@ -6,8 +6,8 @@ A collection of open-source plugins for **GLPI 12**, developed and maintained by
 
 | Plugin | Directory | Version | GLPI Compatibility | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| **x-tactical** | [`xtactical/`](xtactical/) | 1.3 | 12.x | Adds customizable **Take Control** and **Remote Background** buttons on the Computer form with dynamic URL variables (`{remoteid}`, `{platform}`, `{os}`, `{name}`, `{serial}`) and independent new tab or pop-up window options. |
-| **x-entitymail** | [`xentitymail/`](xentitymail/) | 1.3 | 12.x | Adds a **Ticket Routing Emails** multiline field to Entities (under **Advanced Information**) to route incoming mail-collector tickets by exact sender email or domain (`acme.com`, `@acme.net`, `*@acme.org`) with exact-match priority, and optionally auto-populates each new Entity's inventory TAG with its Entity ID via plugin settings. |
+| **x-tactical** | [`xtactical/`](xtactical/) | 1.4 | 12.x | Adds customizable **Take Control** and **Remote Background** buttons on the Computer form with dynamic URL variables (`{remoteid}`, `{platform}`, `{os}`, `{name}`, `{serial}`) and independent new tab or pop-up window options. |
+| **x-entitymail** | [`xentitymail/`](xentitymail/) | 1.4 | 12.x | Adds a **Ticket Routing Emails** multiline field to Entities (under **Advanced Information**) to route incoming mail-collector tickets by exact sender email or domain (`acme.com`, `@acme.net`, `*@acme.org`) with exact-match priority, and optionally auto-populates each new Entity's inventory TAG with its Entity ID via plugin settings. |
 
 ## General Installation
 

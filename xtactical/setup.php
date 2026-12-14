@@ -20,7 +20,7 @@
 
 use Glpi\Plugin\Hooks;
 
-define('PLUGIN_XTACTICAL_VERSION', '1.3');
+define('PLUGIN_XTACTICAL_VERSION', '1.4');
 
 function plugin_init_xtactical(): void
 {
@@ -42,6 +42,7 @@ function plugin_version_xtactical(): array
         'version'      => PLUGIN_XTACTICAL_VERSION,
         'author'       => '3GM',
         'license'      => 'GPLv3+',
+        'homepage'     => 'https://github.com/3gmgithub/x-glpi-plugins/tree/main/xtactical',
         'requirements' => [
             'glpi' => [
                 'min' => '12.0.0',
